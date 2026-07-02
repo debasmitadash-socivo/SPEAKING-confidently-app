@@ -9,7 +9,9 @@ and content — by an on-device analyzer plus an optional free-tier AI coach.
 
 ## ✨ Features
 
-- **Duolingo-style level path** — 5 units, 20 lessons: Warm-Ups ⚡️ → Elevator Pitches 🛗 → Story Time 📚 → Hot Takes 🌶 → Deep Dives 🧠
+- **Duolingo-style level path** — 9 units, 33 lessons in pedagogical order: Warm-Ups ⚡️ → Talk the Talk 📖 → Elevator Pitches 🛗 → Method School: PREP 🎯 → Story Time (STAR) 📚 → Method School: Exec Talk 🔺 → Hot Takes 🌶 → Method School: The Stage 🎬 → Deep Dives 🧠
+- **Learn tab 📚 that teaches speaking methods** — STAR, PREP, Pyramid Principle, What/So What/Now What, Rule of Three, SCQA, and the Pitch Formula. Each with when-to-use guidance, step-by-step structure, a worked example, common mistakes, and a repeatable voice drill. Method steps stay on screen while you speak, and the AI coach judges adherence to the framework.
+- **Terminology trainer** — a 48-term glossary (Marketing Core, Growth & Metrics, AI Fundamentals, AI × Marketing) with plain-language definitions and example sentences. A term counts as "mastered" only when you've actually said it in a recorded answer. Four drill modes: Term Sprint, No-Jargon Zone, Use 3 Terms, Term Duel.
 - **Real speech analysis, on-device & free** — live transcription (browser speech recognition), filler-word counting, pause detection (hesitation vs strategic), pace (WPM), pitch variance (monotone detection), volume dynamics, vocabulary richness, marketing/AI terminology tracking
 - **Coach Rio 🦜, the strict AI coach** — judges content, grammar, and career-term usage, quotes your own words back at you, rewrites weak sentences, shows a model answer, and asks the follow-up an interviewer would. Three strictness levels up to 🫡 Drill Sergeant.
 - **Fully personalized** — onboarding learns your role, industry, experiences and goals; questions are generated about *your* career, and the coach remembers your recurring weaknesses across sessions

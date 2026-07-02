@@ -3,14 +3,17 @@ import { Lesson, Prompt, SessionRecord, UserProfile } from './lib/types'
 import { store } from './lib/storage'
 import { generatePrompt, lessonById } from './lib/curriculum'
 import { dodgeAmbush } from './lib/gamification'
+import { methodById, methodDrillLesson } from './lib/methods'
+import { termDrillLesson } from './lib/glossary'
 import Onboarding from './screens/Onboarding'
 import Home from './screens/Home'
+import Learn from './screens/Learn'
 import Session from './screens/Session'
 import Results from './screens/Results'
 import Stats from './screens/Stats'
 import Settings from './screens/Settings'
 
-export type Tab = 'home' | 'stats' | 'settings'
+export type Tab = 'home' | 'learn' | 'stats' | 'settings'
 
 const AMBUSH_LESSON: Lesson = {
   id: 'ambush',
@@ -83,6 +86,7 @@ export default function App() {
       {view.name === 'tab' && view.tab === 'home' && (
         <Home profile={profile} onStartLesson={(l) => startLesson(l)} onAmbushMe={() => startLesson(AMBUSH_LESSON, true)} />
       )}
+      {view.name === 'tab' && view.tab === 'learn' && <Learn onStartLesson={(l) => startLesson(l)} />}
       {view.name === 'tab' && view.tab === 'stats' && <Stats />}
       {view.name === 'tab' && view.tab === 'settings' && (
         <Settings
@@ -110,7 +114,14 @@ export default function App() {
         <Results
           session={view.session}
           onRetry={() => {
-            const lesson = view.session.lessonId === 'ambush' ? AMBUSH_LESSON : lessonById(view.session.lessonId)
+            const id = view.session.lessonId
+            let lesson: Lesson | undefined
+            if (id === 'ambush') lesson = AMBUSH_LESSON
+            else if (id.startsWith('drill-term-')) lesson = termDrillLesson(id.replace('drill-term-', '') as any)
+            else if (id.startsWith('drill-')) {
+              const m = methodById(id.replace('drill-', ''))
+              lesson = m ? methodDrillLesson(m) : undefined
+            } else lesson = lessonById(id)
             if (lesson) startLesson(lesson, view.session.wasAmbush)
           }}
           onHome={() => setView({ name: 'tab', tab: 'home' })}
@@ -120,6 +131,7 @@ export default function App() {
       {view.name === 'tab' && (
         <nav className="bottomnav">
           <button className={view.tab === 'home' ? 'active' : ''} onClick={() => setView({ name: 'tab', tab: 'home' })} aria-label="Practice">🎯</button>
+          <button className={view.tab === 'learn' ? 'active' : ''} onClick={() => setView({ name: 'tab', tab: 'learn' })} aria-label="Learn">📚</button>
           <button className={view.tab === 'stats' ? 'active' : ''} onClick={() => setView({ name: 'tab', tab: 'stats' })} aria-label="Progress">📈</button>
           <button className={view.tab === 'settings' ? 'active' : ''} onClick={() => setView({ name: 'tab', tab: 'settings' })} aria-label="Settings">⚙️</button>
         </nav>

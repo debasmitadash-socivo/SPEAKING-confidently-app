@@ -89,7 +89,7 @@ export default function Home({
       ))}
 
       <p style={{ textAlign: 'center', color: 'var(--ink-soft)', fontWeight: 700, fontSize: 13, marginTop: 10 }}>
-        Finish a lesson with {UNITS[4].lessons[3].passScore}+ to earn the crown 👑
+        {UNITS.reduce((a, u) => a + u.lessons.length, 0)} lessons on the path — plus endless drills in 📚 Learn 👑
       </p>
     </div>
   )

@@ -5,6 +5,7 @@ import { SpeechEngine, speechSupported } from '../lib/speech'
 import { analyzeSpeech, blendCoachScores, computeScores } from '../lib/analysis'
 import { anyProviderConfigured, getCoachFeedback } from '../lib/coach'
 import { recordSession, xpForSession } from '../lib/gamification'
+import { methodById } from '../lib/methods'
 import { store } from '../lib/storage'
 
 type Phase = 'ready' | 'prep' | 'recording' | 'judging'
@@ -38,6 +39,7 @@ export default function Session({
 
   const hardCapSec = Math.round(lesson.maxSeconds * 1.15) + 3
   const canStop = elapsed >= Math.max(3, lesson.minSeconds * 0.4)
+  const method = methodById(prompt.methodId)
 
   // prep countdown → auto-start recording
   useEffect(() => {
@@ -156,10 +158,26 @@ export default function Session({
         </span>
       </div>
 
-      <div className="prompt-card">{prompt.text}</div>
-      <p style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ink-soft)', margin: '12px 2px 0' }}>
-        💡 {prompt.coachHint}
-      </p>
+      <div className="prompt-card" style={{ whiteSpace: 'pre-line' }}>{prompt.text}</div>
+      {method ? (
+        <div style={{ display: 'flex', gap: 6, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+          {method.steps.map((s, i) => (
+            <span
+              key={i}
+              style={{
+                padding: '5px 10px', borderRadius: 999, background: method.color, color: '#fff',
+                fontWeight: 800, fontSize: 12.5,
+              }}
+            >
+              {s.label} {s.short}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <p style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ink-soft)', margin: '12px 2px 0' }}>
+          💡 {prompt.coachHint}
+        </p>
+      )}
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 18, paddingTop: 10 }}>
         {phase === 'ready' && (

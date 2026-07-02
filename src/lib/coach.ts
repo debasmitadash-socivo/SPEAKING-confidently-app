@@ -1,4 +1,5 @@
 import { CoachFeedback, Prompt, SessionRecord, Settings, SpeechMetrics, UserProfile } from './types'
+import { methodById } from './methods'
 import { store } from './storage'
 
 /**
@@ -123,6 +124,13 @@ const STRICTNESS_VOICE: Record<string, string> = {
     'Blunt and demanding, like a tough executive coach who refuses to accept mediocrity. Short punchy sentences. Call out every weakness by name. Still constructive — never insulting the person, only the performance.',
 }
 
+function methodBrief(prompt: Prompt): string {
+  const m = methodById(prompt.methodId)
+  if (!m) return ''
+  return `\nMETHOD BEING TRAINED: ${m.name} (${m.steps.map((s) => s.short).join(' → ')}).
+This lesson teaches that framework. In contentScore and improvements, explicitly judge how well the answer followed ${m.name}: name any step they skipped, rushed, or did out of order, and quote where each step should have appeared. The modelAnswerOutline must follow ${m.name} step by step.`
+}
+
 function recentWeaknesses(): string {
   const sessions = store.getSessions().slice(0, 8)
   if (!sessions.length) return 'First session — no history yet.'
@@ -175,6 +183,7 @@ ${recentWeaknesses()}
 
 PROMPT THEY WERE GIVEN (${prompt.kind}, target ${Math.round(metrics.durationSec)}s spoken):
 "${prompt.text}"
+${methodBrief(prompt)}
 
 MEASURED DELIVERY METRICS (from on-device audio analysis):
 - ${metrics.wordCount} words in ${Math.round(metrics.durationSec)}s (${metrics.wpm} wpm)

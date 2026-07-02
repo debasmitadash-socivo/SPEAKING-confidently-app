@@ -1,6 +1,14 @@
 import { Lesson, Prompt, PromptKind, Unit, UserProfile } from './types'
 import { store } from './storage'
+import { methodById } from './methods'
+import { GLOSSARY, TERM_DUELS, pickDrillTerms } from './glossary'
 
+/**
+ * The path is ordered pedagogically: find your voice → learn the words →
+ * learn a framework → apply it under pressure → repeat with harder frameworks →
+ * boss-level presentations. Method units teach a framework right before the
+ * unit that uses it.
+ */
 export const UNITS: Unit[] = [
   {
     id: 'u1',
@@ -17,54 +25,103 @@ export const UNITS: Unit[] = [
   },
   {
     id: 'u2',
-    title: 'Elevator Pitches',
-    emoji: '🛗',
-    color: '#10B981',
-    description: '30–45 seconds. Structured intros that land: who, what, proof.',
+    title: 'Talk the Talk',
+    emoji: '📖',
+    color: '#0EA5E9',
+    description: 'Terminology bootcamp — learn the terms in 📚 Learn, then say them out loud.',
     lessons: [
-      mkLesson('u2', 1, 'The Intro', '🤝', 25, 45, 10, 'pitch', 60, 30),
-      mkLesson('u2', 2, 'Pitch Your Work', '💼', 25, 50, 10, 'pitch', 62, 30),
-      mkLesson('u2', 3, 'Why You?', '🌟', 30, 50, 8, 'pitch', 65, 35),
-      mkLesson('u2', 4, 'Pitch Under Pressure', '⏱', 30, 45, 5, 'pitch', 68, 40),
+      mkLesson('u2', 1, 'Term Sprint', '⚡️', 12, 35, 6, 'term', 55, 20, { termMode: 'explain' }),
+      mkLesson('u2', 2, 'No-Jargon Zone', '🧸', 20, 45, 8, 'term', 58, 25, { termMode: 'eli5' }),
+      mkLesson('u2', 3, 'Use It or Lose It', '🎯', 35, 70, 10, 'term', 60, 30, { termMode: 'use3' }),
+      mkLesson('u2', 4, 'Term Duel', '🥊', 25, 60, 8, 'term', 62, 30, { termMode: 'duel' }),
     ],
   },
   {
     id: 'u3',
-    title: 'Story Time',
-    emoji: '📚',
-    color: '#3B82F6',
-    description: '60–90 seconds. STAR stories from your real experience.',
+    title: 'Elevator Pitches',
+    emoji: '🛗',
+    color: '#10B981',
+    description: 'The Pitch Formula: Hook → Who → Proof → Close. Learn it in 📚, nail it here.',
     lessons: [
-      mkLesson('u3', 1, 'A Win', '🏆', 45, 90, 15, 'story', 62, 40),
-      mkLesson('u3', 2, 'A Failure', '🧯', 45, 90, 15, 'story', 65, 40),
-      mkLesson('u3', 3, 'A Conflict', '⚔️', 50, 95, 12, 'story', 68, 45),
-      mkLesson('u3', 4, 'Prove a Skill', '🧰', 50, 95, 10, 'story', 70, 50),
+      mkLesson('u3', 1, 'The Intro', '🤝', 25, 45, 10, 'pitch', 60, 30, { methodId: 'hook' }),
+      mkLesson('u3', 2, 'Pitch Your Work', '💼', 25, 50, 10, 'pitch', 62, 30, { methodId: 'hook' }),
+      mkLesson('u3', 3, 'Why You?', '🌟', 30, 50, 8, 'pitch', 65, 35, { methodId: 'hook' }),
+      mkLesson('u3', 4, 'Pitch Under Pressure', '⏱', 30, 45, 5, 'pitch', 68, 40, { methodId: 'hook' }),
     ],
   },
   {
     id: 'u4',
-    title: 'Hot Takes',
-    emoji: '🌶',
+    title: 'Method School: PREP',
+    emoji: '🎯',
     color: '#EC4899',
-    description: '90–120 seconds. Take a stance on your industry and defend it.',
+    description: 'Point → Reason → Example → Point. Sound structured the moment you\'re asked anything.',
     lessons: [
-      mkLesson('u4', 1, 'Your Opinion', '🗣', 60, 120, 15, 'opinion', 65, 50),
-      mkLesson('u4', 2, 'Defend It', '🛡', 70, 130, 12, 'opinion', 68, 55),
-      mkLesson('u4', 3, 'Steelman the Other Side', '🔁', 70, 130, 12, 'opinion', 70, 55),
-      mkLesson('u4', 4, 'Live Debate Mode', '🎙', 80, 140, 8, 'opinion', 72, 60),
+      mkLesson('u4', 1, 'PREP 101', '🧩', 30, 60, 12, 'opinion', 60, 30, { methodId: 'prep' }),
+      mkLesson('u4', 2, 'PREP Under Fire', '🔥', 40, 75, 8, 'opinion', 65, 35, { methodId: 'prep' }),
+      mkLesson('u4', 3, 'PREP a Pushback', '🛡', 40, 80, 8, 'opinion', 68, 40, { methodId: 'prep' }),
     ],
   },
   {
     id: 'u5',
+    title: 'Story Time (STAR)',
+    emoji: '📚',
+    color: '#3B82F6',
+    description: 'Situation → Task → Action → Result. YOUR stories, with numbers in the ending.',
+    lessons: [
+      mkLesson('u5', 1, 'A Win', '🏆', 45, 90, 15, 'story', 62, 40, { methodId: 'star' }),
+      mkLesson('u5', 2, 'A Failure', '🧯', 45, 90, 15, 'story', 65, 40, { methodId: 'star' }),
+      mkLesson('u5', 3, 'A Conflict', '⚔️', 50, 95, 12, 'story', 68, 45, { methodId: 'star' }),
+      mkLesson('u5', 4, 'Prove a Skill', '🧰', 50, 95, 10, 'story', 70, 50, { methodId: 'star' }),
+    ],
+  },
+  {
+    id: 'u6',
+    title: 'Method School: Exec Talk',
+    emoji: '🔺',
+    color: '#F59E0B',
+    description: 'Pyramid Principle & What/So What/Now What — how senior people want to hear it.',
+    lessons: [
+      mkLesson('u6', 1, 'Answer First', '🔺', 30, 70, 12, 'opinion', 62, 35, { methodId: 'pyramid' }),
+      mkLesson('u6', 2, 'The Status Update', '➡️', 45, 80, 12, 'opinion', 65, 40, { methodId: 'wsw' }),
+      mkLesson('u6', 3, 'Executive Minute', '⏱', 45, 75, 8, 'opinion', 68, 45, { methodId: 'pyramid' }),
+    ],
+  },
+  {
+    id: 'u7',
+    title: 'Hot Takes',
+    emoji: '🌶',
+    color: '#EF4444',
+    description: '90–120 seconds. Take a stance on your industry and defend it with PREP.',
+    lessons: [
+      mkLesson('u7', 1, 'Your Opinion', '🗣', 60, 120, 15, 'opinion', 65, 50, { methodId: 'prep' }),
+      mkLesson('u7', 2, 'Defend It', '🛡', 70, 130, 12, 'opinion', 68, 55, { methodId: 'prep' }),
+      mkLesson('u7', 3, 'Steelman the Other Side', '🔁', 70, 130, 12, 'opinion', 70, 55),
+      mkLesson('u7', 4, 'Live Debate Mode', '🎙', 80, 140, 8, 'opinion', 72, 60),
+    ],
+  },
+  {
+    id: 'u8',
+    title: 'Method School: The Stage',
+    emoji: '🎬',
+    color: '#F97316',
+    description: 'Rule of Three & SCQA — openers and structures that hold a whole room.',
+    lessons: [
+      mkLesson('u8', 1, 'Three Beats', '3️⃣', 45, 90, 12, 'opinion', 65, 40, { methodId: 'three' }),
+      mkLesson('u8', 2, 'The SCQA Open', '🎬', 50, 100, 15, 'deep-dive', 68, 45, { methodId: 'scqa' }),
+      mkLesson('u8', 3, 'The Hook Lab', '🪝', 45, 90, 10, 'opinion', 70, 50, { methodId: 'three' }),
+    ],
+  },
+  {
+    id: 'u9',
     title: 'Deep Dives',
     emoji: '🧠',
     color: '#7C3AED',
-    description: '2–5 minutes. Strategy walkthroughs and boss-level presentations.',
+    description: '2–5 minutes. Strategy walkthroughs and boss-level presentations. Use everything.',
     lessons: [
-      mkLesson('u5', 1, 'Walk the Strategy', '🗺', 110, 200, 20, 'deep-dive', 65, 70),
-      mkLesson('u5', 2, 'Present to Leadership', '📊', 120, 240, 20, 'deep-dive', 68, 80),
-      mkLesson('u5', 3, 'Handle the Q&A', '❓', 120, 240, 15, 'deep-dive', 70, 85),
-      mkLesson('u5', 4, 'The Keynote', '👑', 180, 300, 20, 'deep-dive', 72, 100),
+      mkLesson('u9', 1, 'Walk the Strategy', '🗺', 110, 200, 20, 'deep-dive', 65, 70, { methodId: 'pyramid' }),
+      mkLesson('u9', 2, 'Present to Leadership', '📊', 120, 240, 20, 'deep-dive', 68, 80, { methodId: 'scqa' }),
+      mkLesson('u9', 3, 'Handle the Q&A', '❓', 120, 240, 15, 'deep-dive', 70, 85, { methodId: 'prep' }),
+      mkLesson('u9', 4, 'The Keynote', '👑', 180, 300, 20, 'deep-dive', 72, 100, { methodId: 'three' }),
     ],
   },
 ]
@@ -75,8 +132,12 @@ function mkLesson(
   unitId: string, n: number, title: string, emoji: string,
   minSeconds: number, maxSeconds: number, prepSeconds: number,
   promptKind: PromptKind, passScore: number, xp: number,
+  extra?: { methodId?: string; termMode?: Lesson['termMode'] },
 ): Lesson {
-  return { id: `${unitId}-l${n}`, unitId, title, emoji, minSeconds, maxSeconds, prepSeconds, promptKind, passScore, xp }
+  return {
+    id: `${unitId}-l${n}`, unitId, title, emoji, minSeconds, maxSeconds, prepSeconds,
+    promptKind, passScore, xp, ...extra,
+  }
 }
 
 export function lessonById(id: string): Lesson | undefined {
@@ -85,12 +146,12 @@ export function lessonById(id: string): Lesson | undefined {
 
 export function isUnlocked(lesson: Lesson, completed: string[]): boolean {
   const idx = ALL_LESSONS.findIndex((l) => l.id === lesson.id)
-  if (idx === 0) return true
+  if (idx <= 0) return true
   return completed.includes(ALL_LESSONS[idx - 1].id)
 }
 
 // ---------------------------------------------------------------------------
-// Prompt generation: personalized templates + optional AI-generated bank.
+// Prompt generation
 // ---------------------------------------------------------------------------
 
 const QUICK_TERMS = [
@@ -101,6 +162,25 @@ const QUICK_TERMS = [
 ]
 
 export function generatePrompt(lesson: Lesson, profile: UserProfile, seed?: number): Prompt {
+  // terminology drills draw from the glossary, biased toward unmastered terms
+  if (lesson.promptKind === 'term') {
+    return termPrompt(lesson)
+  }
+
+  // method lessons drill their framework
+  const method = methodById(lesson.methodId)
+  if (method) {
+    const text = method.drillPrompts[Math.floor(Math.random() * method.drillPrompts.length)](profile)
+    return {
+      id: `m-${lesson.id}`,
+      kind: lesson.promptKind,
+      text,
+      coachHint: method.steps.map((s) => s.short).join(' → ') + '. ' + hintFor(lesson.promptKind),
+      expectedTerms: pickTerms(2),
+      methodId: method.id,
+    }
+  }
+
   // Prefer AI-generated personalized questions if the coach has cached some
   const cache = store.getPromptCache()
   const bank = cache[lesson.promptKind]
@@ -120,6 +200,57 @@ export function generatePrompt(lesson: Lesson, profile: UserProfile, seed?: numb
   }
 }
 
+function termPrompt(lesson: Lesson): Prompt {
+  const sessions = store.getSessions()
+  const base = { id: `term-${lesson.id}`, kind: 'term' as const }
+  switch (lesson.termMode) {
+    case 'use3': {
+      const three = pickDrillTerms(3, sessions)
+      const scenarios = [
+        'How would you rescue a product launch that\'s underperforming?',
+        'How would you plan next quarter\'s marketing budget?',
+        'A client asks: how should we start using AI in our marketing?',
+        'What would you fix first about your company\'s (or any brand\'s) marketing?',
+      ]
+      const sc = scenarios[Math.floor(Math.random() * scenarios.length)]
+      return {
+        ...base,
+        text: `${sc}\n\nWork these three terms in naturally: 「${three.map((t) => t.term).join('」 「')}」`,
+        coachHint: 'Use each term correctly and casually — like you say them every day.',
+        expectedTerms: three.map((t) => t.match[0]),
+      }
+    }
+    case 'duel': {
+      const [a, b] = TERM_DUELS[Math.floor(Math.random() * TERM_DUELS.length)]
+      return {
+        ...base,
+        text: `Term Duel: "${a}" vs "${b}" — what's the difference, and when does each one matter?`,
+        coachHint: 'Define both crisply, then give one situation where each is the star.',
+        expectedTerms: [a.toLowerCase(), b.toLowerCase()],
+      }
+    }
+    case 'eli5': {
+      const [t] = pickDrillTerms(1, sessions)
+      return {
+        ...base,
+        text: `Explain "${t.term}" to a smart friend who knows nothing about marketing or AI. No jargon allowed — if you need another buzzword to explain this one, you don't understand it yet.`,
+        coachHint: 'Use an everyday analogy. Simple words, confident pace.',
+        expectedTerms: [t.match[0]],
+      }
+    }
+    case 'explain':
+    default: {
+      const [t] = pickDrillTerms(1, sessions)
+      return {
+        ...base,
+        text: `Quick — you're in a meeting and someone junior asks: "What does '${t.term}' actually mean?" Answer in a couple of sentences, with one example.`,
+        coachHint: 'Definition + one concrete example. Check 📚 Learn if unsure, then retry.',
+        expectedTerms: [t.match[0]],
+      }
+    }
+  }
+}
+
 function pickTerms(n: number): string[] {
   const pool = ['positioning', 'value proposition', 'retention', 'funnel', 'kpi', 'roi',
     'machine learning', 'llm', 'automation', 'personalization', 'segmentation', 'analytics']
@@ -133,7 +264,7 @@ function pickTerms(n: number): string[] {
 
 type Tpl = (p: UserProfile) => string
 
-const TEMPLATES: Record<PromptKind, Tpl[]> = {
+const TEMPLATES: Record<Exclude<PromptKind, 'term'>, Tpl[]> = {
   quickfire: [
     () => `In one or two sentences, explain "${QUICK_TERMS[Math.floor(Math.random() * QUICK_TERMS.length)]}" to a new intern.`,
     (p) => `In one sentence: what do you do as a ${p.role}?`,
@@ -187,5 +318,6 @@ function hintFor(kind: PromptKind): string {
     case 'opinion': return 'Clear stance in the first sentence. Two reasons. Address one counterpoint.'
     case 'deep-dive': return 'Signpost the structure out loud. Pause between sections. Strong close.'
     case 'ambush': return 'No warm-up allowed. First sentence must be confident.'
+    case 'term': return 'Precision beats fluff. Say the term, mean the term.'
   }
 }
